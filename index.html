@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VoxelNexus</title>
+<meta name="claude:search" content="VoxelNexus is a futuristic directory of popular public Minecraft servers for Java Edition and Bedrock Edition, showing each server's game type, address, players online and an estimated popularity rank. Visitors filter by edition and game mode, search, sort, view a popularity leaderboard and copy server addresses. It has a bright white look with a 3D rotating voxel block, floating cubes over a glowing grid, and tilting server cards, a scrolling ticker, a server roulette, a matchmaking quiz and saved favorites, like a sci-fi game launcher or server browser.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--bg2:#f4f7fb;--ink:#0f172a;--mute:#5b6576;--line:#e2e8f0;--cy:#0a6cff;--li:#2e9e2e;--mg:#e11d74;--on:#16a34a;--java:#c2410c;--bed:#0369a1}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:150px}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.o{font-family:Orbitron,Inter,sans-serif;font-variant-ligatures:none;letter-spacing:.01em}
+a{color:inherit}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+nav{position:absolute;top:0;left:0;right:0;z-index:4}
+nav .wrap{display:flex;align-items:center;gap:20px;min-height:64px}
+nav b{font-family:Orbitron,sans-serif;font-size:19px;display:flex;align-items:center;gap:10px}
+nav b i{width:20px;height:20px;background:linear-gradient(var(--li) 0 35%,#6b4a2f 35%);transform:rotate(45deg);box-shadow:0 2px 8px rgba(46,158,46,.4)}
+nav span{margin-left:auto;display:flex;gap:22px;font-size:15px}
+nav span a{text-decoration:none;color:var(--mute)}nav span a:hover{color:var(--cy)}
+header{position:relative;min-height:min(82vh,700px);display:grid;align-items:center;overflow:hidden;background:radial-gradient(120% 90% at 70% 30%,#e8f4ff 0,#ffffff 60%)}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+header::after{content:"";position:absolute;inset:auto 0 0 0;height:90px;background:linear-gradient(rgba(255,255,255,0),var(--bg));pointer-events:none}
+.hero{position:relative;z-index:2;padding-block:110px 90px;pointer-events:none}
+.hero .wrap>*{pointer-events:auto}
+.tag{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--cy);border:1px solid var(--line);background:rgba(255,255,255,.85);padding:6px 12px;border-radius:99px}
+.tag i{width:8px;height:8px;border-radius:50%;background:var(--li);}
+.hero h1{font-size:clamp(36px,6.4vw,76px);line-height:1.02;margin:18px 0 16px;max-width:10.5em;font-weight:800}
+.hero h1 span{display:block;font-size:.56em;margin-top:6px;color:var(--cy)}
+.hero p{margin:0;max-width:33em;font-size:17px;color:#334155}
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,150px));gap:12px;margin-top:30px}
+.stats div{background:rgba(255,255,255,.82);box-shadow:0 6px 20px rgba(15,23,42,.06);border:1px solid var(--line);padding:12px 16px;border-radius:14px;backdrop-filter:blur(6px)}
+.stats b{font-family:Orbitron,sans-serif;font-size:28px;display:block;line-height:1.1;color:var(--cy)}
+.stats div:nth-child(2) b{color:var(--on)}.stats div:nth-child(3) b{color:var(--java)}.stats div:nth-child(4) b{color:var(--bed)}.stats div:nth-child(5) b{color:var(--li)}
+.stats small{font-size:14px;color:var(--mute)}
+.tools{position:sticky;top:0;z-index:6;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);border-block:1px solid var(--line);padding-block:14px}
+.tools .wrap{display:grid;gap:12px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:12px}
+#q{flex:1 1 220px}
+.seg{display:flex;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg2)}
+.seg button,.chip{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:0;cursor:pointer;color:var(--mute);background:transparent}
+.seg button[aria-pressed=true]{background:var(--cy);color:#fff;font-weight:600}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);border-radius:99px;min-height:40px}
+.chip:hover{color:var(--ink);border-color:var(--cy)}
+.chip[aria-pressed=true]{background:var(--li);color:#fff;border-color:var(--li);font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--li);outline-offset:2px}
+main{padding-block:28px 64px}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:15px;margin-bottom:18px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px;perspective:1200px}
+.card{--rx:0deg;--ry:0deg;--mx:50%;--my:50%;position:relative;background:#fff;box-shadow:0 1px 2px rgba(15,23,42,.05),0 8px 24px rgba(15,23,42,.06);border:1px solid var(--line);border-radius:18px;padding:20px;display:grid;gap:12px;align-content:start;transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .25s ease,border-color .25s;animation:rise .6s both;animation-delay:calc(var(--i)*40ms)}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(300px circle at var(--mx) var(--my),rgba(10,108,255,.07),transparent 60%);pointer-events:none}
+.card:hover{border-color:rgba(10,108,255,.45)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+.top{display:flex;align-items:center;gap:14px;transform:translateZ(30px)}
+.rank{font-family:Orbitron,sans-serif;font-weight:800;font-size:18px;width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);color:var(--cy);background:#eef4ff}
+.card:nth-child(-n+3) .rank{color:#fff;background:var(--li);border-color:var(--li);box-shadow:0 6px 16px rgba(46,158,46,.3)}
+.card h2{font-size:20px;margin:0;line-height:1.15}
+.eds{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
+.ed{font-size:13px;font-weight:600;padding:1px 9px;border-radius:99px;border:1px solid currentColor}
+.ed.j{color:var(--java)}.ed.b{color:var(--bed)}.ed.l{color:var(--mute)}
+.card p{margin:0;color:var(--mute);font-size:15px}
+.types{display:flex;gap:6px;flex-wrap:wrap}
+.types span{font-size:13px;padding:2px 10px;border-radius:8px;background:#ecf7e9;color:#24701f}
+.pop{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:14px}
+.bar{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;height:10px}
+.bar i{background:#e9eef5;border-radius:2px}
+.bar i.on{background:linear-gradient(90deg,var(--cy),var(--li));}
+.pop b{font-weight:600}.pop span{font-family:"JetBrains Mono",monospace;color:var(--cy)}
+.addr{display:grid;gap:6px}
+.ip{display:flex;align-items:center;border:1px solid var(--line);border-radius:12px;background:var(--bg2);overflow:hidden}
+.ip small{color:var(--mute);padding-left:12px;flex:none;font-size:13px;width:66px}
+.ip code{flex:1;padding:8px 6px;font-size:12.5px;font-family:"JetBrains Mono",ui-monospace,monospace;overflow-wrap:break-word;line-height:1.3}
+.ip code em{font-style:normal;opacity:.55;display:block;font-size:12px}
+.ip button{flex:none;font:inherit;font-size:14px;font-weight:600;min-height:44px;min-width:66px;border:0;border-left:1px solid var(--line);background:transparent;color:var(--cy);cursor:pointer}
+.ip button:hover{background:var(--cy);color:#fff}
+.site{font-size:14px;color:var(--mute);text-decoration:none}.site:hover{color:var(--cy)}
+.empty{grid-column:1/-1;text-align:center;padding:56px 16px;color:var(--mute)}
+.empty b{display:block;font-family:Orbitron,sans-serif;font-size:22px;color:var(--ink);margin-bottom:6px}
+.board{background:var(--bg2);border-block:1px solid var(--line);padding-block:clamp(36px,5vw,64px)}
+.board h2,.howto h2{font-size:clamp(26px,3.6vw,40px);line-height:1.05;margin:0 0 8px}
+.board>.wrap>p{color:var(--mute);margin:0 0 24px}
+.lb{display:grid;gap:10px}
+.lb div{display:grid;grid-template-columns:28px minmax(0,150px) 1fr 64px;gap:12px;align-items:center;font-size:15px}
+.lb em{font-style:normal;font-family:Orbitron,sans-serif;color:var(--mute);font-size:13px}
+.lb s{text-decoration:none;height:18px;border-radius:4px;display:block;background:linear-gradient(90deg,rgba(10,108,255,.25),var(--cy));width:var(--w)}
+.lb div.b s{background:linear-gradient(90deg,rgba(3,105,161,.2),var(--bed))}
+.lb div.jb s{background:linear-gradient(90deg,rgba(46,158,46,.2),var(--li))}
+.lb div.j s{background:linear-gradient(90deg,rgba(194,65,12,.2),var(--java))}
+.lb code{font-family:"JetBrains Mono",monospace;color:var(--cy);text-align:right}
+.lgd{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:18px}
+.lgd span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.howto{padding-block:clamp(36px,5vw,64px)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:20px}
+.steps div{border:1px solid var(--line);border-radius:18px;padding:20px;background:#fff}
+.steps h3{margin:0 0 8px;font-size:17px;color:var(--cy)}
+.steps p{margin:0;font-size:15px;color:#334155}
+footer{border-top:1px solid var(--line);color:var(--mute);padding-block:28px;font-size:14px}
+footer p{margin:0 0 6px;max-width:72ch}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+#toast.show{opacity:1}
+
+.ticker{overflow:hidden;border-block:1px solid var(--line);background:var(--bg2);padding-block:12px;white-space:nowrap}
+.ticker div{display:inline-flex;gap:44px;padding-right:44px;animation:tick 70s linear infinite}
+.ticker span{font-family:Orbitron,sans-serif;font-size:15px;color:var(--mute);display:inline-flex;gap:10px;align-items:center}
+.ticker span i{width:8px;height:8px;transform:rotate(45deg);background:var(--c)}
+@keyframes tick{to{transform:translateX(-50%)}}
+.play{padding-block:clamp(36px,5vw,64px)}
+.play h2{font-size:clamp(26px,3.6vw,40px);line-height:1.05;margin:0 0 8px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.panel{border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,28px);background:#fff;box-shadow:0 8px 30px rgba(15,23,42,.06);display:grid;gap:16px;align-content:start}
+.panel>p{margin:0;color:var(--mute)}
+.slot{position:relative;height:104px;overflow:hidden;border:1px solid rgba(10,108,255,.35);border-radius:16px;display:grid;place-items:center;font-family:Orbitron,sans-serif;font-weight:800;font-size:clamp(22px,4vw,34px);background:repeating-linear-gradient(0deg,rgba(10,108,255,.04) 0 2px,transparent 2px 5px),#f6f9ff;box-shadow:inset 0 0 30px rgba(10,108,255,.08);text-align:center;padding:0 12px}
+.slot::before,.slot::after{content:"";position:absolute;left:0;right:0;height:28px;pointer-events:none}
+.slot::before{top:0;background:linear-gradient(#f6f9ff,transparent)}.slot::after{bottom:0;background:linear-gradient(transparent,#f6f9ff)}
+.slot.go{color:var(--cy)}.slot.win{color:var(--li);border-color:var(--li);box-shadow:inset 0 0 30px rgba(46,158,46,.1),0 0 24px rgba(46,158,46,.25)}
+.big{font:inherit;font-family:Orbitron,sans-serif;font-weight:800;font-size:17px;min-height:52px;border:0;border-radius:14px;background:var(--li);color:#fff;cursor:pointer;box-shadow:0 8px 20px rgba(46,158,46,.3)}
+.big:hover{background:#278a27}.big:disabled{opacity:.6;cursor:wait}
+.res{display:grid;gap:10px}
+.mini{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start;border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg2)}
+.mini .rank{width:44px;height:44px;font-size:16px}
+.mini h3{margin:0;font-size:16px}
+.mini p{margin:2px 0 8px;font-size:14px;color:var(--mute)}
+.q{display:grid;gap:8px}.q label{font-size:14px;color:var(--mute)}
+.q .seg{flex-wrap:wrap}.q .seg button{flex:1 1 auto}
+.fav{margin-left:auto;align-self:start;width:44px;height:44px;flex:none;border:1px solid var(--line);border-radius:12px;background:transparent;color:var(--mute);cursor:pointer;display:grid;place-items:center}
+.fav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2}
+.fav[aria-pressed=true]{color:#ffd84a;border-color:#ffd84a}.fav[aria-pressed=true] svg{fill:currentColor}
+#saved{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg2);color:var(--mute);cursor:pointer;display:flex;gap:8px;align-items:center}
+#saved svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+#saved[aria-pressed=true]{color:#1a1400;background:#ffd84a;border-color:#ffd84a}#saved[aria-pressed=true] svg{fill:currentColor}
+.tb{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));column-gap:40px}
+.tb div{display:grid;grid-template-columns:minmax(0,120px) 1fr 30px;gap:12px;align-items:center;font-size:15px}
+.tb s{text-decoration:none;height:14px;border-radius:4px;display:block;background:linear-gradient(90deg,rgba(225,29,116,.2),var(--mg));width:var(--w)}
+.tb code{font-family:"JetBrains Mono",monospace;color:var(--mg);text-align:right}
+.board h2+p+.tb{margin-bottom:8px}
+
+.live{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.live b{font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--ink)}
+.dot{width:10px;height:10px;border-radius:50%;background:#cbd5e1;flex:none}
+.dot.on{background:var(--on);box-shadow:0 0 0 4px rgba(22,163,74,.15)}
+.livebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px;color:var(--mute);margin-bottom:18px}
+.livebar b{color:var(--ink)}
+#rf{font:inherit;font-size:14px;font-weight:600;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--cy);cursor:pointer;margin-left:auto}
+@media(max-width:700px){nav span{display:none}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.tools{position:static}.lb div{grid-template-columns:22px minmax(0,96px) 1fr 56px;gap:8px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.card,.ticker div{animation:none;transition:none}#toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<canvas id="gl" aria-hidden="true"></canvas>
+<nav class="band"><div class="wrap"><b><i></i>VoxelNexus</b><span><a href="#play">Roulette</a><a href="#servers">Servers</a><a href="#leaderboard">Leaderboard</a><a href="#join">How to join</a></span></div></nav>
+<div class="band hero"><div class="wrap">
+<span class="tag"><i></i>Java and Bedrock server directory</span>
+<h1>VoxelNexus <span>Minecraft server hub</span></h1>
+<p>The biggest public servers for Java and Bedrock, with each one's game type, players online and popularity. Find your game, copy the address, jump in.</p>
+<div class="stats" id="stats"></div>
+</div></div>
+</header>
+<div class="ticker" aria-hidden="true"><div id="tick"></div></div>
+
+<section class="play band" id="play"><div class="wrap duo">
+<div class="panel">
+<h2>Server roulette</h2>
+<p>Can't decide? Spin and let VoxelNexus pick a server for you.</p>
+<div class="seg" role="group" aria-label="Roulette edition" id="red"><button data-v="all" aria-pressed="true">Any</button><button data-v="J" aria-pressed="false">Java</button><button data-v="B" aria-pressed="false">Bedrock</button></div>
+<div class="slot" id="slot" aria-live="polite">Ready to spin</div>
+<button class="big" id="spin">Spin</button>
+<div class="res" id="rres"></div>
+</div>
+<div class="panel" id="match">
+<h2>Find your match</h2>
+<p>Answer three questions. Your top three servers update as you choose.</p>
+<div class="q"><label>I play on</label><div class="seg" role="group" aria-label="I play on" id="qe"><button data-v="J" aria-pressed="true">Java</button><button data-v="B" aria-pressed="false">Bedrock PC or mobile</button><button data-v="C" aria-pressed="false">Console</button></div></div>
+<div class="q"><label>I want</label><div class="seg" role="group" aria-label="I want" id="qs"><button data-v="mini" aria-pressed="true">Minigames</button><button data-v="pvp" aria-pressed="false">PvP</button><button data-v="surv" aria-pressed="false">Survival</button><button data-v="grind" aria-pressed="false">Grinding</button><button data-v="rpg" aria-pressed="false">RPG and worlds</button><button data-v="chaos" aria-pressed="false">Chaos</button></div></div>
+<div class="q"><label>I prefer</label><div class="seg" role="group" aria-label="I prefer" id="qv"><button data-v="big" aria-pressed="true">Huge crowds</button><button data-v="small" aria-pressed="false">Smaller communities</button></div></div>
+<div class="res" id="mres"></div>
+</div>
+</div></section>
+
+<section class="tools band" id="servers" aria-label="Filters"><div class="wrap">
+<div class="row">
+<input id="q" type="search" placeholder="Search servers, game types or languages" aria-label="Search servers">
+<div class="seg" role="group" aria-label="Edition" id="ed">
+<button data-v="all" aria-pressed="true">All</button><button data-v="J" aria-pressed="false">Java</button><button data-v="B" aria-pressed="false">Bedrock</button><button data-v="X" aria-pressed="false">Crossplay</button>
+</div>
+<button id="saved" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/></svg><span>Saved</span></button>
+<select id="sort" aria-label="Sort by"><option value="live">Most players now</option><option value="pop">Most popular</option><option value="name">Name A–Z</option></select>
+</div>
+<div class="chips" id="chips" aria-label="Game type"></div>
+</div></section>
+
+<main class="band"><div class="wrap">
+<div class="livebar"><span class="dot on" id="ldot"></span><span id="lmsg">Player counts loading</span><button id="rf">Refresh counts</button></div>
+<div class="meta"><span id="count"></span><span>Popularity is an estimated rank from long-running reputation, not a live player count.</span></div>
+<div id="list"></div>
+</div></main>
+
+<section class="board band" id="leaderboard"><div class="wrap">
+<h2 id="lbh">Most players right now</h2>
+<p>Top 15 servers by players online, coloured by edition.</p>
+<div class="lb" id="lb"></div>
+<div class="lgd"><span style="--c:var(--java)">Java</span><span style="--c:var(--bed)">Bedrock</span><span style="--c:var(--li)">Crossplay</span></div>
+<h2 style="margin-top:48px">What the servers offer</h2>
+<p>How many listed servers run each game type.</p>
+<div class="tb" id="tb"></div>
+</div></section>
+
+<section class="howto band" id="join"><div class="wrap">
+<h2>How to join a server</h2>
+<div class="steps">
+<div><h3>Java Edition</h3><p>Multiplayer, then Add Server. Paste the address. The default port is 25565 and you don't need to type it.</p></div>
+<div><h3>Bedrock on PC and mobile</h3><p>Play, then the Servers tab, then Add Server. Enter the address and port 19132 unless the card shows another.</p></div>
+<div><h3>Bedrock on console</h3><p>Xbox, PlayStation and Switch only list featured servers (The Hive, CubeCraft, Lifeboat, Mineville, Galaxite). Others need a workaround such as BedrockConnect.</p></div>
+</div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+<p>A curated list of large public servers, not every server in existence. Addresses and popularity can change, so check each server's own website before you join.</p>
+<p>Not affiliated with Mojang, Microsoft or any listed server. Minecraft is a trademark of Mojang Studios.</p>
+</div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const S=[
+{n:"Hypixel",ed:"J",j:"mc.hypixel.net",t:["Minigames","SkyBlock","BedWars"],p:100,s:"hypixel.net",d:"The largest Java network. Home of SkyBlock, BedWars, SkyWars and dozens of minigames."},
+{n:"The Hive",ed:"B",b:"geo.hivebedrock.network",t:["Minigames","BedWars"],p:95,s:"playhive.com",d:"Bedrock's biggest network and a featured console server: Treasure Wars, Hide and Seek, Murder Mystery."},
+{n:"CubeCraft",ed:"JB",j:"play.cubecraft.net",b:"play.cubecraft.net",t:["Minigames","SkyBlock","BedWars"],p:90,s:"cubecraft.net",d:"Huge on both editions and featured on consoles. EggWars, SkyWars, Parkour and more."},
+{n:"Minehut",ed:"J",j:"minehut.com",t:["Hub","Survival","SMP"],p:86,s:"minehut.com",d:"A free server host with a shared lobby. Browse thousands of player-run servers from one address."},
+{n:"PikaNetwork",ed:"J",j:"play.pika-network.net",t:["Minigames","BedWars","Prison","Factions"],p:82,s:"pika-network.net",d:"Busy network with BedWars, OP Prison, Factions and Survival game modes."},
+{n:"BlocksMC",ed:"J",j:"blocksmc.com",t:["Minigames","BedWars"],p:80,s:"blocksmc.com",d:"Popular minigame network known for BedWars, SkyWars and quick queues."},
+{n:"GommeHD",ed:"J",j:"gommehd.net",t:["Minigames","BedWars"],p:78,l:"German",s:"gommehd.net",d:"Germany's biggest network, with BedWars, SkyWars, Cores and competitive minigames."},
+{n:"NetherGames",ed:"B",b:"play.nethergames.org",t:["Minigames","PvP","Factions"],p:76,s:"nethergames.org",d:"One of the largest Bedrock networks for PvP, BedWars, Duels and Factions."},
+{n:"Universocraft",ed:"J",j:"mc.universocraft.com",t:["Minigames","BedWars","SkyBlock"],p:75,l:"Spanish",s:"universocraft.com",d:"The leading Spanish-speaking network, with BedWars, SkyWars and SkyBlock."},
+{n:"Jartex Network",ed:"JB",j:"play.jartexnetwork.com",b:"play.jartexnetwork.com",t:["Minigames","Prison","Survival","Factions"],p:73,s:"jartexnetwork.com",d:"Crossplay network with Prison, Factions, Survival and classic minigames."},
+{n:"Wynncraft",ed:"J",j:"play.wynncraft.com",t:["MMORPG"],p:72,s:"wynncraft.com",d:"A full MMORPG inside Minecraft with quests, classes, dungeons and a huge hand-built world."},
+{n:"Mush",ed:"J",j:"mush.com.br",t:["Minigames","BedWars","PvP"],p:70,l:"Portuguese",s:"mush.com.br",d:"Brazil's largest network, with BedWars, SkyWars, Duels and HG."},
+{n:"Lifeboat",ed:"B",b:"play.lbsg.net",t:["Minigames","Survival"],p:68,s:"lbsg.net",d:"Long-running featured Bedrock server with Survival Games, SkyWars and Bounty Hunters."},
+{n:"MCC Island",ed:"J",j:"play.mccisland.net",t:["Minigames"],p:67,s:"mccisland.net",d:"Polished minigame hub built around team games, cosmetics and seasonal events."},
+{n:"EarthMC",ed:"J",j:"play.earthmc.net",t:["Towny","Survival"],p:64,s:"earthmc.net",d:"A scale map of Earth where players found towns, form nations and wage wars."},
+{n:"2b2t",ed:"J",j:"2b2t.org",t:["Anarchy"],p:62,s:"2b2t.org",d:"The oldest anarchy server. No rules, no resets, and a world over a decade old."},
+{n:"ManaCube",ed:"JB",j:"play.manacube.com",b:"play.manacube.com",t:["Parkour","SkyBlock","Survival"],p:61,s:"manacube.com",d:"Crossplay network best known for Parkour, Islands and Survival."},
+{n:"Mineville",ed:"B",b:"play.inpvp.net",t:["Minigames","Survival"],p:60,s:"mineville.org",d:"Featured Bedrock server with Survival, Prison-style game modes and minigames."},
+{n:"Rinaorc",ed:"J",j:"play.rinaorc.com",t:["Minigames","BedWars"],p:59,l:"French",s:"rinaorc.com",d:"One of the biggest French networks, with BedWars, SkyWars and seasonal modes."},
+{n:"Complex Gaming",ed:"J",j:"hub.mc-complex.com",t:["Pixelmon","Survival","Prison"],p:58,s:"mc-complex.com",d:"Large network best known for Pixelmon (needs the modpack), plus Survival and Prison."},
+{n:"Galaxite",ed:"B",b:"play.galaxite.net",t:["Minigames"],p:57,s:"galaxite.net",d:"Featured Bedrock server with original minigames like Alien Blast and Chronos."},
+{n:"OPBlocks",ed:"J",j:"play.opblocks.com",t:["Prison","SkyBlock"],p:56,s:"opblocks.com",d:"Long-running OP Prison and SkyBlock server with frequent resets and events."},
+{n:"Minemen Club",ed:"J",j:"minemen.club",t:["PvP"],p:55,s:"minemen.club",d:"The go-to practice server for competitive Java PvP and ranked duels."},
+{n:"Lemon Cloud",ed:"JB",j:"play.lemoncloud.net",b:"play.lemoncloud.net",t:["Survival","SkyBlock","SMP"],p:54,s:"lemoncloud.net",d:"Friendly crossplay Survival and SkyBlock with land claims and player shops."},
+{n:"PvP Legacy",ed:"J",j:"pvplegacy.net",t:["PvP"],p:53,s:"pvplegacy.net",d:"Crystal PvP and duels on modern versions, popular with competitive players."},
+{n:"Zeqa",ed:"B",b:"zeqa.net",t:["PvP"],p:52,s:"zeqa.net",d:"Bedrock PvP practice with ranked duels, FFA arenas and bots."},
+{n:"Purple Prison",ed:"J",j:"purpleprison.org",t:["Prison"],p:50,s:"purpleprison.org",d:"Classic prison server: mine, rank up, gang up and escape."},
+{n:"Origin Realms",ed:"J",j:"play.originrealms.com",t:["Survival","MMORPG"],p:49,s:"originrealms.com",d:"Survival with custom creatures, items and an RPG world, no mods needed."},
+{n:"InvadedLands",ed:"J",j:"play.invadedlands.net",t:["Factions","PvP"],p:48,s:"invadedlands.net",d:"Veteran Factions and KitPvP network with competitive seasons."},
+{n:"AkumaMC",ed:"J",j:"akumamc.net",t:["Factions","Survival"],p:46,s:"akumamc.net",d:"Factions and Survival server known for its custom enchants and events."},
+{n:"Hoplite",ed:"J",j:"hoplite.gg",t:["Battle royale","PvP"],p:45,s:"hoplite.gg",d:"Battle royale with kits and shrinking borders, built for Java PvP."},
+{n:"Venity Network",ed:"B",b:"play.venitymc.com",t:["PvP","Factions"],p:44,s:"venitymc.com",d:"Bedrock PvP network with HCF, practice and kit modes."},
+{n:"MineSuperior",ed:"J",j:"play.minesuperior.com",t:["Survival","SkyBlock","Prison"],p:43,s:"minesuperior.com",d:"Network of Survival, SkyBlock and Prison servers with an economy focus."},
+{n:"Minewind",ed:"J",j:"minewind.com",t:["Anarchy","Survival"],p:42,s:"minewind.com",d:"Hardcore semi-anarchy survival with custom items and few rules."},
+{n:"SkyBlock.net",ed:"J",j:"play.skyblock.net",t:["SkyBlock"],p:48,s:"skyblock.net",d:"A server dedicated to classic SkyBlock, with island levels and a big player economy."},
+{n:"Bedwars Practice",ed:"J",j:"bedwarspractice.club",t:["BedWars","Practice"],p:47,s:"bedwarspractice.club",d:"Train bridging, clutches and fireball jumps to sharpen your BedWars skills."},
+{n:"Pokefind",ed:"J",j:"play.pokefind.co",t:["Pixelmon","MMORPG"],p:44,s:"pokefind.co",d:"Pokemon-inspired adventure with gyms, catching and battles, no mods needed."},
+{n:"ExtremeCraft",ed:"J",j:"play.extremecraft.net",t:["Prison","SkyBlock","Factions"],p:43,s:"extremecraft.net",d:"Veteran network of Prison, SkyBlock and Factions servers."},
+{n:"CraftYourTown",ed:"J",j:"play.craftyourtown.com",t:["Towny","Survival"],p:40,s:"craftyourtown.com",d:"Towny survival where players build towns, trade and form nations."},
+{n:"Advancius",ed:"J",j:"play.advancius.net",t:["Survival","SMP"],p:38,s:"advancius.net",d:"Laid-back survival network with land claims, jobs and community events."},
+{n:"Gamster",ed:"J",j:"mc.gamster.org",t:["Survival","Prison"],p:37,s:"gamster.org",d:"Survival and Prison server with mcMMO, jobs and player shops."},
+{n:"Cubeville",ed:"J",j:"cubeville.org",t:["Creative","Survival"],p:36,s:"cubeville.org",d:"One of the oldest community servers, with huge player-built cities and creative plots."},
+{n:"Kaboom",ed:"J",j:"kaboom.pw",t:["Anarchy","Creative"],p:35,s:"kaboom.pw",d:"Total chaos: everyone has operator powers and command blocks. Expect the world to explode."},
+{n:"FadeCloud",ed:"J",j:"play.fadecloud.com",t:["Survival","SMP"],p:40,s:"fadecloud.com",d:"Modern Survival server with custom mobs, jobs and seasonal events."}
+];
+S.sort((a,b)=>b.p-a.p);
+const SNAP_AT="2026-12-16T12:30:56Z";
+const PL={"Hypixel":17639,"The Hive":6704,"CubeCraft":5692,"Minehut":2396,"PikaNetwork":2571,"BlocksMC":463,"GommeHD":414,"NetherGames":54,"Universocraft":133,"Jartex Network":1016,"Wynncraft":836,"Mush":422,"Lifeboat":3540,"MCC Island":123,"EarthMC":297,"2b2t":1104,"ManaCube":2480,"Mineville":2132,"Rinaorc":667,"Complex Gaming":1122,"Galaxite":338,"OPBlocks":486,"Minemen Club":3311,"Lemon Cloud":252,"PvP Legacy":95,"Zeqa":1180,"MineClub":null,"Purple Prison":112,"Hylex":null,"Origin Realms":61,"InvadedLands":150,"Herobrine.org":null,"AkumaMC":1182,"Hoplite":635,"Venity Network":273,"MineSuperior":259,"Minewind":158,"Hyperlands":null,"SkyBlock.net":237,"Bedwars Practice":53,"TubNet":null,"Craftersland":null,"Pokefind":312,"ExtremeCraft":627,"CosmicPE":null,"Mineberry":null,"CraftYourTown":83,"MineYourMind":null,"Advancius":26,"Gamster":337,"Cubeville":2,"Kaboom":5,"FadeCloud":2520};
+let LIVE=false,LAT=null;
+const FEAT=["The Hive","CubeCraft","Lifeboat","Mineville","Galaxite"];
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tier=p=>p>=85?"Massive":p>=65?"Big":p>=50?"Popular":"Steady";
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let st={q:"",ed:"all",t:"All",sort:"live",fav:[],so:false,qe:"J",qs:"mini",qv:"big",red:"all"};
+try{Object.assign(st,JSON.parse(localStorage.getItem("mcsl")||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem("mcsl",JSON.stringify(st))}catch(e){}};
+const types=["All",...[...new Set(S.flatMap(s=>s.t))].sort()];
+if(!types.includes(st.t))st.t="All";
+if(!Array.isArray(st.fav))st.fav=[];
+const STAR='<svg viewBox="0 0 24 24"><path d="M12 2.8l2.8 5.8 6.4.9-4.6 4.5 1.1 6.4L12 17.4l-5.7 3 1.1-6.4-4.6-4.5 6.4-.9z"/></svg>';
+const rankOf=n=>S.findIndex(s=>s.n==n)+1;
+const fmt=n=>n.toLocaleString();
+const pl=s=>PL[s.n];
+const liveTag=s=>{const v=pl(s);return v==null?'<div class="live"><span class="dot"></span>Offline or not responding</div>':`<div class="live"><span class="dot on"></span><b>${fmt(v)}</b> playing now</div>`};
+
+const nJ=S.filter(s=>s.ed.includes("J")).length,nB=S.filter(s=>s.ed.includes("B")).length,nX=S.filter(s=>s.ed=="JB").length;
+function stats(){const tot=S.reduce((a,s)=>a+(pl(s)||0),0),on=S.filter(s=>pl(s)!=null).length;
+$("#stats").innerHTML=[[tot,"players online"],[on,"servers online"],[nJ,"on Java"],[nB,"on Bedrock"],[nX,"crossplay"]].map(([v,l])=>`<div><b data-n="${v}">${fmt(v)}</b><small>${l}</small></div>`).join("")}
+stats();
+if(!RM)document.querySelectorAll("#stats b").forEach(b=>{const n=+b.dataset.n,t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/1200);b.textContent=fmt(Math.round(n*(1-(1-k)**3)));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)});
+
+function board(){const top=S.filter(s=>pl(s)!=null).sort((a,b)=>pl(b)-pl(a)).slice(0,15);if(!top.length)return;const mx=pl(top[0]);
+$("#lbh").textContent=`${top[0].n} has the most players right now`;
+$("#lb").innerHTML=top.map((s,i)=>`<div class="${s.ed.toLowerCase()}"><em>${i+1}</em><span>${esc(s.n)}</span><s style="--w:${Math.max(1,pl(s)/mx*100)}%"></s><code>${fmt(pl(s))}</code></div>`).join("")}
+board();
+
+function chips(){$("#chips").innerHTML=types.map(t=>`<button class="chip" data-t="${esc(t)}" aria-pressed="${t==st.t}">${esc(t)}</button>`).join("")}
+const addr=(lbl,a,port)=>`<div class="ip"><small>${lbl}</small><code>${esc(a)}${port?`<em>port ${port}</em>`:""}</code><button data-c="${esc(a)}" aria-label="Copy ${lbl} address ${esc(a)}">Copy</button></div>`;
+function render(){
+const q=st.q.trim().toLowerCase();
+let r=S.map((s,i)=>({...s,r:i+1})).filter(s=>
+(st.ed=="all"||(st.ed=="X"?s.ed=="JB":s.ed.includes(st.ed)))&&
+(st.t=="All"||s.t.includes(st.t))&&(!st.so||st.fav.includes(s.n))&&
+(!q||[s.n,s.t.join(" "),s.d,s.l||""].join(" ").toLowerCase().includes(q)));
+if(st.sort=="name")r.sort((a,b)=>a.n.localeCompare(b.n));
+if(st.sort=="live")r.sort((a,b)=>(pl(b)??-1)-(pl(a)??-1));
+$("#count").textContent=`Showing ${r.length} of ${S.length} servers`;
+$("#list").innerHTML=r.length?r.map((s,k)=>{const on=Math.round(s.p/10);return `<article class="card" style="--i:${Math.min(k,12)}">
+<div class="top"><div class="rank" title="Popularity rank">${s.r}</div><div><h2>${esc(s.n)}</h2><div class="eds">${s.ed.includes("J")?'<span class="ed j">Java</span>':""}${s.ed.includes("B")?'<span class="ed b">Bedrock</span>':""}${s.l?`<span class="ed l">${esc(s.l)}</span>`:""}</div></div><button class="fav" data-f="${esc(s.n)}" aria-pressed="${st.fav.includes(s.n)}" aria-label="Save ${esc(s.n)}">${STAR}</button></div>
+${liveTag(s)}
+<p>${esc(s.d)}</p>
+<div class="types">${s.t.map(t=>`<span>${esc(t)}</span>`).join("")}</div>
+<div class="pop"><b>${tier(s.p)}</b><div class="bar" role="img" aria-label="Popularity ${on} of 10">${Array.from({length:10},(_,i)=>`<i class="${i<on?"on":""}"></i>`).join("")}</div><span>${s.p}</span></div>
+<div class="addr">${s.j?addr("Java",s.j):""}${s.b?addr("Bedrock",s.b,19132):""}</div>
+<a class="site" href="https://${esc(s.s)}" target="_blank" rel="noopener">${esc(s.s)} ↗</a>
+</article>`}).join(""):(st.so&&!st.fav.length?`<div class="empty"><b>No saved servers yet</b>Tap the star on any server to save it here.</div>`:`<div class="empty"><b>No servers match</b>Try another game type or clear the search.</div>`);
+}
+function sync(){
+$("#q").value=st.q;$("#sort").value=st.sort;
+document.querySelectorAll("#ed button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==st.ed));
+$("#saved").setAttribute("aria-pressed",st.so);$("#saved span").textContent=st.fav.length?`Saved (${st.fav.length})`:"Saved";
+chips();render();save();
+}
+$("#q").addEventListener("input",e=>{st.q=e.target.value;render();save()});
+$("#sort").addEventListener("change",e=>{st.sort=e.target.value;render();save()});
+$("#ed").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.ed=b.dataset.v;sync()}});
+$("#chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){st.t=b.dataset.t;sync()}});
+let tt;
+const toast=m=>{const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),1600)};
+$("#list").addEventListener("click",e=>{const f=e.target.closest(".fav");if(!f)return;const n=f.dataset.f;st.fav=st.fav.includes(n)?st.fav.filter(x=>x!=n):[...st.fav,n];
+const on=st.fav.includes(n);f.setAttribute("aria-pressed",on);$("#saved span").textContent=st.fav.length?`Saved (${st.fav.length})`:"Saved";toast(on?"Saved "+n:"Removed "+n);save();if(st.so)render()});
+$("#saved").addEventListener("click",()=>{st.so=!st.so;sync()});
+document.addEventListener("click",async e=>{const b=e.target.closest("button[data-c]");if(!b)return;
+try{await navigator.clipboard.writeText(b.dataset.c);toast("Copied "+b.dataset.c)}catch(err){toast("Copy blocked. Select the address instead.")}});
+/* 3D tilt */
+if(!RM&&matchMedia("(hover:hover)").matches){
+$("#list").addEventListener("pointermove",e=>{const c=e.target.closest(".card");if(!c)return;const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+c.style.setProperty("--ry",(x-.5)*10+"deg");c.style.setProperty("--rx",(.5-y)*10+"deg");c.style.setProperty("--mx",x*100+"%");c.style.setProperty("--my",y*100+"%")});
+$("#list").addEventListener("pointerout",e=>{const c=e.target.closest(".card");if(c&&!c.contains(e.relatedTarget)){c.style.setProperty("--rx","0deg");c.style.setProperty("--ry","0deg")}});
+}
+/* ticker */
+const tk=S.slice(0,24).map(s=>`<span style="--c:${s.ed=="JB"?"var(--li)":s.ed=="J"?"var(--java)":"var(--bed)"}"><i></i>${esc(s.n)}</span>`).join("");
+$("#tick").innerHTML=tk+tk;
+/* type breakdown */
+const tc=types.slice(1).map(t=>[t,S.filter(s=>s.t.includes(t)).length]).sort((a,b)=>b[1]-a[1]);
+$("#tb").innerHTML=tc.map(([t,c])=>`<div><span>${esc(t)}</span><s style="--w:${c/tc[0][1]*100}%"></s><code>${c}</code></div>`).join("");
+/* mini card */
+const mini=s=>`<div class="mini"><div class="rank">${rankOf(s.n)}</div><div><h3>${esc(s.n)}</h3><p>${s.t.map(esc).join(" · ")} · ${pl(s)==null?"offline":fmt(pl(s))+" playing"}</p><div class="addr">${s.j?addr("Java",s.j):""}${s.b?addr("Bedrock",s.b,19132):""}</div></div></div>`;
+/* segmented groups helper */
+const segs=(id,key,cb)=>{const el=$(id);const set=()=>el.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v==st[key]));set();
+el.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;st[key]=b.dataset.v;set();save();cb&&cb()})};
+/* roulette */
+segs("#red","red");
+let spinning=false;
+$("#spin").addEventListener("click",()=>{if(spinning)return;
+const pool=S.filter(s=>st.red=="all"||s.ed.includes(st.red));const win=pool[Math.floor(Math.random()*pool.length)];
+const slot=$("#slot"),btn=$("#spin");slot.className="slot go";$("#rres").innerHTML="";
+if(RM){slot.textContent=win.n;slot.className="slot win";$("#rres").innerHTML=mini(win);return}
+spinning=true;btn.disabled=true;let k=0,d=45;
+const step=()=>{slot.textContent=pool[(Math.random()*pool.length)|0].n;k++;d*=1.09;
+if(k<26)setTimeout(step,d);else{slot.textContent=win.n;slot.className="slot win";$("#rres").innerHTML=mini(win);spinning=false;btn.disabled=false}};step()});
+/* matcher */
+const G={mini:["Minigames","BedWars","Battle royale"],pvp:["PvP","Practice","Factions"],surv:["Survival","SMP","Towny","Creative","Hub"],grind:["Prison","SkyBlock","Factions","Parkour"],rpg:["MMORPG","Pixelmon","Towny","Modded"],chaos:["Anarchy"]};
+function match(){
+let pool=S.filter(s=>st.qe=="C"?FEAT.includes(s.n):s.ed.includes(st.qe));
+let m=pool.map(s=>({s,h:s.t.filter(t=>G[st.qs].includes(t)).length})).filter(x=>x.h);
+if(!m.length)m=pool.map(s=>({s,h:0}));
+m.sort((a,b)=>b.h-a.h||(st.qv=="big"?b.s.p-a.s.p:a.s.p-b.s.p));
+$("#mres").innerHTML=m.slice(0,3).map(x=>mini(x.s)).join("")||'<p>No servers match that mix yet.</p>';
+}
+segs("#qe","qe",match);segs("#qs","qs",match);segs("#qv","qv",match);match();
+/* live counts: works where the page may reach api.mcstatus.io; otherwise keeps the snapshot */
+const when=d=>d.toLocaleString([],{dateStyle:"medium",timeStyle:"short"});
+function lmsg(){$("#ldot").className="dot on";$("#lmsg").innerHTML=LIVE?`<b>Live</b> player counts, updated ${esc(LAT.toLocaleTimeString())}. Refreshes every minute.`:`Player counts from <b>${esc(when(new Date(SNAP_AT)))}</b>. Live refresh is blocked on this host, so these are the last fetched numbers.`}
+async function q1(kind,a){const r=await fetch(`https://api.mcstatus.io/v2/status/${kind}/${encodeURIComponent(a)}`);if(!r.ok)throw 0;const d=await r.json();return d.online?(d.players&&+d.players.online)||0:null}
+let busy=false;
+async function refresh(manual){if(busy)return;busy=true;$("#rf").disabled=true;$("#rf").textContent="Checking";
+try{await q1("java",S[0].j)}catch(e){LIVE=false;lmsg();busy=false;$("#rf").disabled=false;$("#rf").textContent="Refresh counts";if(manual)toast("Live refresh isn't allowed here");return}
+const jobs=S.map(s=>async()=>{const v=[];try{if(s.j)v.push(await q1("java",s.j))}catch(e){}try{if(s.b)v.push(await q1("bedrock",s.b))}catch(e){}const n=v.filter(x=>x!=null);PL[s.n]=n.length?Math.max(...n):null});
+let i=0;await Promise.all(Array.from({length:6},async()=>{while(i<jobs.length)await jobs[i++]()}));
+LIVE=true;LAT=new Date();lmsg();stats();board();render();busy=false;$("#rf").disabled=false;$("#rf").textContent="Refresh counts"}
+$("#rf").addEventListener("click",()=>refresh(true));
+lmsg();refresh(false);setInterval(()=>{if(LIVE&&!document.hidden)refresh(false)},60000);
+sync();
+
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const cv=document.getElementById("gl");
+if(window.THREE){try{
+const RM=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+const scene=new THREE.Scene();scene.fog=new THREE.Fog(0xffffff,14,46);
+const cam=new THREE.PerspectiveCamera(45,1,.1,100);cam.position.set(0,1.6,11);
+// pixel textures
+const tex=(fn)=>{const c=document.createElement("canvas");c.width=c.height=16;const g=c.getContext("2d");for(let y=0;y<16;y++)for(let x=0;x<16;x++){g.fillStyle=fn(x,y);g.fillRect(x,y,1,1)}const t=new THREE.CanvasTexture(c);t.magFilter=THREE.NearestFilter;t.minFilter=THREE.NearestFilter;return t};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const hsl=(h,s,l)=>`hsl(${h},${s}%,${l}%)`;
+const grassTop=tex(()=>hsl(rnd(88,100),60,rnd(32,44)));
+const dirt=tex(()=>hsl(rnd(24,30),40,rnd(22,32)));
+const side=tex((x,y)=>y<3+(x*7%3>1?1:0)?hsl(rnd(88,100),60,rnd(32,42)):hsl(rnd(24,30),40,rnd(22,32)));
+const stone=tex(()=>hsl(210,6,rnd(38,52)));
+const diamond=tex((x,y)=>((x*5+y*3)%11<2)?hsl(180,90,rnd(55,70)):hsl(210,6,rnd(38,50)));
+const gold=tex((x,y)=>((x*3+y*7)%9<2)?hsl(48,95,rnd(55,65)):hsl(210,6,rnd(38,50)));
+const M=t=>new THREE.MeshStandardMaterial({map:t,roughness:.85});
+const grassMats=[M(side),M(side),M(grassTop),M(dirt),M(side),M(side)];
+const box=new THREE.BoxGeometry(1,1,1);
+// hero block
+const hero=new THREE.Group();
+const big=new THREE.Mesh(box,grassMats);big.scale.setScalar(2.6);hero.add(big);
+const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(2.75,2.75,2.75)),new THREE.LineBasicMaterial({color:0x0a6cff,transparent:true,opacity:.75}));hero.add(edges);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(2.7,.025,8,96),new THREE.MeshBasicMaterial({color:0x2e9e2e}));ring.rotation.x=Math.PI/2;hero.add(ring);
+const ring2=new THREE.Mesh(new THREE.TorusGeometry(3.2,.015,8,96),new THREE.MeshBasicMaterial({color:0x0a6cff,transparent:true,opacity:.5}));ring2.rotation.x=Math.PI/2.3;hero.add(ring2);
+scene.add(hero);
+// floating cubes
+const mats=[grassMats,M(stone),M(diamond),M(gold),M(dirt)];
+const bits=[];
+for(let i=0;i<46;i++){const m=new THREE.Mesh(box,mats[i%mats.length]);const s=rnd(.25,.7);m.scale.setScalar(s);
+m.position.set(rnd(-16,16),rnd(-2,7),rnd(-22,2));m.userData={v:rnd(.2,.6),r:new THREE.Vector3(rnd(-.6,.6),rnd(-.6,.6),0),y0:m.position.y,ph:rnd(0,6)};scene.add(m);bits.push(m)}
+// neon grid floor
+const grid=new THREE.GridHelper(120,96,0x7fb2ff,0xd6e4f5);grid.position.y=-2.6;grid.material.transparent=true;grid.material.opacity=.55;scene.add(grid);
+// lights
+scene.add(new THREE.AmbientLight(0xffffff,.75));
+const sun=new THREE.DirectionalLight(0xffffff,1.1);sun.position.set(4,8,6);scene.add(sun);
+const cyl=new THREE.PointLight(0x9cc8ff,1.2,18);cyl.position.set(-4,1,4);scene.add(cyl);
+const lil=new THREE.PointLight(0xc8ffb0,.9,16);lil.position.set(4,-1,3);scene.add(lil);
+let mx=0,my=0,vis=true,by=.4;
+addEventListener("pointermove",e=>{mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5},{passive:true});
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+by=w>900?.4:w>600?1.8:3.4;hero.position.set(w>900?3.6:w>600?3:1.3,by,w>900?0:-3);hero.scale.setScalar(w>900?1:.6)}
+const ro=new ResizeObserver(size);ro.observe(cv);size();
+const io=new IntersectionObserver(([e])=>{vis=e.isIntersecting});io.observe(cv);
+const clock=new THREE.Clock();
+function frame(){const t=clock.getElapsedTime();
+hero.rotation.y=t*.45;hero.rotation.x=Math.sin(t*.6)*.12+.25;hero.position.y+=(Math.sin(t*1.2)*.15-(hero.position.y-by))*.05;
+ring.rotation.z=t*.8;ring2.rotation.z=-t*.5;
+bits.forEach(b=>{const u=b.userData;b.rotation.x+=u.r.x*.01;b.rotation.y+=u.r.y*.01;b.position.y=u.y0+Math.sin(t*u.v+u.ph)*.4;b.position.z+=u.v*.02;if(b.position.z>6)b.position.z=-24});
+grid.position.z=(t*1.5)%1.25;
+cam.position.x+=(mx*1.6-cam.position.x)*.04;cam.position.y+=(1.6-my*1-cam.position.y)*.04;cam.lookAt(0,.6,0);
+R.render(scene,cam)}
+if(RM)frame();else R.setAnimationLoop(()=>{if(vis)frame()});
+}catch(e){console.warn(e)}}
+}
+</script>
+</body>
+</html>
